@@ -16,6 +16,7 @@ import CommentsPanel            from './CommentsPanel';
 import GenPanel                 from './GenPanel';
 import FeedPage                 from './FeedPage';
 import TheologicalCommentaries  from './TheologicalCommentaries';
+import OnboardingTutorial       from './OnboardingTutorial';
 import logo3                    from './logo3.png';
 import { onAuthChange, loadUserData, saveUserData, savePresence, followUser, unfollowUser, updateReadingStreak, awardCollectible, incrementLike, decrementLike, loadChapterLikes, createPost, uploadPostImage } from './firebase';
 import { PROLOGUES }            from './data/prologues';
@@ -2134,6 +2135,7 @@ export default function App() {
     publicProfile: true, followers: true, following: true,
   });
   const [showMenu,           setShowMenu]          = useState(false);
+  const [showTutorial,       setShowTutorial]      = useState(() => !lsGet('onboarding_done'));
   const [showGen,            setShowGen]           = useState(false);
   const [aiVerseContext,     setAiVerseContext]    = useState(null);
   const [showFeed,           setShowFeed]          = useState(false);
@@ -2681,8 +2683,8 @@ export default function App() {
     return (
       <div className={darkMode ? 'dark' : ''}>
         <div className="loader">
-          <div className="loader-icon"><img src={logo3} alt="Bibl.ia" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
-          <div>Cargando Bibl.ia…</div>
+          <div className="loader-icon"><img src={logo3} alt="Mi Biblia y pan" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
+          <div>Cargando Mi Biblia y pan…</div>
         </div>
       </div>
     );
@@ -2751,7 +2753,7 @@ export default function App() {
       {/* Banner de instalación Android/Chrome */}
       {showInstallBanner && !isStandalone && (
         <div className="pwa-banner pwa-banner-install">
-          <span>📲 Instalá Bibl.ia en tu celular</span>
+          <span>📲 Instalá Mi Biblia y pan en tu celular</span>
           <button className="pwa-banner-btn" onClick={handleInstallPWA}>Instalar</button>
           <button className="pwa-banner-close" onClick={() => setShowInstallBanner(false)}>✕</button>
         </div>
@@ -2791,9 +2793,9 @@ export default function App() {
             <button
               className="bible-menu-trigger"
               onClick={() => setShowBibleMenu(v => !v)}
-              title="Menú Bibl.ia"
+              title="Menú Mi Biblia y pan"
             >
-              <img src={logo3} alt="Bibl.ia" className="bible-menu-logo" />
+              <img src={logo3} alt="Mi Biblia y pan" className="bible-menu-logo" />
             </button>
             {showBibleMenu && (
               <>
@@ -3164,6 +3166,17 @@ export default function App() {
           }}
           onFollowingChange={setFollowing}
           onPhotoUpdate={url => setUserPhotoURL(url)}
+          onShowTutorial={() => setShowTutorial(true)}
+        />
+      )}
+
+      {showTutorial && (
+        <OnboardingTutorial
+          darkMode={darkMode}
+          onFinish={() => {
+            lsSet('onboarding_done', '1');
+            setShowTutorial(false);
+          }}
         />
       )}
 

@@ -40,8 +40,8 @@ export default function AuthScreen({ darkMode }) {
   return (
     <div className={`auth-screen ${darkMode ? 'dark' : ''}`}>
       <div className="auth-card">
-        <div className="auth-logo"><img src={logo} alt="Bibl.ia" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
-        <h1 className="auth-title">Bibl.ia</h1>
+        <div className="auth-logo"><img src={logo} alt="Mi Biblia y pan" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
+        <h1 className="auth-title">Mi Biblia y pan</h1>
         <p className="auth-subtitle">Tu Biblia digital</p>
 
         <button

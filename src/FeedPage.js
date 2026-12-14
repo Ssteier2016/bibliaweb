@@ -137,7 +137,7 @@ function PostCard({ post, user, onSaveNote }) {
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: 'Bibl.ia Feed',
+            title: 'Feed de Mi Biblia y pan',
             text: textToShare,
           });
           setSharing(false);
@@ -155,7 +155,7 @@ function PostCard({ post, user, onSaveNote }) {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'Bibl.ia Feed',
+          title: 'Feed de Mi Biblia y pan',
           text: textWithLink,
         });
       } else {

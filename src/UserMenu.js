@@ -519,7 +519,7 @@ function ReadingPlan({ user, books, onNavigate, onClose }) {
 export default function UserMenu({
   user, books, bookmarks, highlights, notes, shared,
   following, followers, streak, collectibles, privacy, darkMode,
-  onClose, onNavigate, onFollowingChange, onPrivacyChange, onPhotoUpdate,
+  onClose, onNavigate, onFollowingChange, onPrivacyChange, onPhotoUpdate, onShowTutorial,
 }) {
   const [section,       setSection]       = useState('bookmarks');
   const [shareMsg,      setShareMsg]      = useState('');
@@ -697,7 +697,7 @@ export default function UserMenu({
   async function handleShareWeb() {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: 'Bibl.ia', url });
+      if (navigator.share) await navigator.share({ title: 'Mi Biblia y pan', url });
       else { await navigator.clipboard.writeText(url); setShareMsg('¡Enlace copiado!'); setTimeout(() => setShareMsg(''), 2500); }
     } catch {}
   }
@@ -1076,8 +1076,13 @@ export default function UserMenu({
         {/* Bottom */}
         <div className="menu-actions">
           <button className="menu-share-web-btn" onClick={handleShareWeb}>
-            {shareMsg || '↗ Compartir Bibl.ia'}
+            {shareMsg || '↗ Compartir Mi Biblia y pan'}
           </button>
+          {onShowTutorial && (
+            <button className="menu-tutorial-btn" onClick={() => { onShowTutorial(); onClose(); }}>
+              📖 Ver tutorial de la app
+            </button>
+          )}
           <button className="menu-logout-btn" onClick={async () => { await logout(); onClose(); }}>
             Cerrar sesión
           </button>
