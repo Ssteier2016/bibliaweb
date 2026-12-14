@@ -38,7 +38,7 @@ export default class ErrorBoundary extends React.Component {
         <div style={{ fontSize: 40 }}>📖</div>
         <div style={{ fontSize: 18, fontWeight: 600 }}>Algo salió mal</div>
         <div style={{ fontSize: 14, color: '#78716c', maxWidth: 320 }}>
-          Bibl.ia encontró un problema al cargar. Probá recargar la aplicación.
+          Mi Biblia y pan encontró un problema al cargar. Probá recargar la aplicación.
         </div>
         <button
           onClick={this.handleReload}
