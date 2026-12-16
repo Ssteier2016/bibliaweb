@@ -3187,6 +3187,8 @@ export default function App() {
         <FeatureTour
           darkMode={darkMode}
           onFinish={() => setShowTour(false)}
+          onOpenMenu={() => setShowMenu(true)}
+          onCloseMenu={() => setShowMenu(false)}
         />
       )}
 

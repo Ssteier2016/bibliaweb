@@ -1079,16 +1079,16 @@ export default function UserMenu({
             {shareMsg || '↗ Compartir Mi Biblia y pan'}
           </button>
           {onShowTutorial && (
-            <button className="menu-tutorial-btn" onClick={() => { onShowTutorial(); onClose(); }}>
+            <button className="menu-tutorial-btn" data-tour="menu-tutorial-slides" onClick={() => { onShowTutorial(); onClose(); }}>
               📖 Ver tutorial de la app
             </button>
           )}
           {onShowTour && (
-            <button className="menu-tutorial-btn" onClick={() => { onShowTour(); onClose(); }}>
+            <button className="menu-tutorial-btn" data-tour="menu-tutorial-tour" onClick={() => { onShowTour(); onClose(); }}>
               🎯 Recorrido guiado por la app
             </button>
           )}
-          <button className="menu-logout-btn" onClick={async () => { await logout(); onClose(); }}>
+          <button className="menu-logout-btn" data-tour="menu-logout" onClick={async () => { await logout(); onClose(); }}>
             Cerrar sesión
           </button>
         </div>
