@@ -5,7 +5,12 @@ const STEPS = [
   { selector: '.header-streak-btn', title: 'Tu racha de lectura', text: 'Acá ves cuántos días seguidos entraste a leer la Biblia.' },
   { selector: '.theme-btn', title: 'Modo claro / oscuro', text: 'Tocá acá para cambiar el tema de la app.' },
   { selector: '.bible-menu-trigger', title: 'Menú Biblia', text: 'Desde acá accedés a Comentarios Teológicos, Mapa Bíblico, Feed Bíblico y Gen (tu asistente con IA).' },
-  { selector: '.avatar-btn', title: 'Tu perfil', text: 'Entrá a tu plan de lectura anual, tus notas, tus favoritos y la configuración de tu cuenta.' },
+  { selector: '.avatar-btn', title: 'Tu perfil', text: 'Tocá tu foto para abrir tu perfil. Te muestro qué hay adentro.' },
+  { selector: '.menu-avatar-wrapper', title: 'Tu foto y tu nombre', inMenu: true, text: 'Acá podés cambiar tu foto de perfil y editar tu nombre con el lápiz ✏️.' },
+  { selector: '.menu-tabs-wrapper', title: 'Tus guardados', inMenu: true, text: 'Recorré tus versículos favoritos, subrayados y notas desde estas pestañas.' },
+  { selector: '.menu-share-web-btn', title: 'Compartir la app', inMenu: true, text: 'Mandale el link de la app a quien quieras desde acá.' },
+  { selector: '[data-tour="menu-tutorial-slides"]', title: 'Tutorial de bienvenida', inMenu: true, text: 'Podés volver a ver el tutorial de bienvenida completo cuando quieras.' },
+  { selector: '[data-tour="menu-logout"]', title: 'Cerrar sesión', inMenu: true, text: 'Y por acá salís de tu cuenta.' },
   { selector: '[data-tour="book-select"]', title: 'Elegí el libro', text: 'Tocá acá para cambiar de libro de la Biblia.' },
   { selector: '[data-tour="chapter-select"]', title: 'Elegí el capítulo', text: 'Y acá para saltar directamente a otro capítulo.' },
   { selector: '.translation-select', title: 'Versión de la Biblia', text: 'Elegí entre RVR 1909, NTV, LBLA o NVI.' },
@@ -23,12 +28,19 @@ function getRect(selector) {
   return r;
 }
 
-export default function FeatureTour({ darkMode, onFinish }) {
+export default function FeatureTour({ darkMode, onFinish, onOpenMenu, onCloseMenu }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState(null);
   const skippedMissing = useRef(new Set());
 
   const step = STEPS[stepIndex];
+
+  // Algunos pasos viven dentro del menú de perfil: lo abrimos o cerramos
+  // según corresponda antes de buscar el elemento a resaltar.
+  useEffect(() => {
+    if (step.inMenu) onOpenMenu?.();
+    else onCloseMenu?.();
+  }, [step.inMenu, onOpenMenu, onCloseMenu]);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,21 +51,29 @@ export default function FeatureTour({ darkMode, onFinish }) {
       return;
     }
 
-    const el = document.querySelector(selector);
-    if (!el) {
-      // El elemento no está disponible en esta pantalla (p.ej. el menú
-      // está cerrado): saltamos este paso en vez de trabar el tour.
-      if (!skippedMissing.current.has(stepIndex)) {
-        skippedMissing.current.add(stepIndex);
-        setStepIndex(i => Math.min(STEPS.length - 1, i + 1));
-      }
-      return;
-    }
+    setRect(null);
 
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Esperamos un toque antes de buscar el elemento: si el paso requiere
+    // abrir el menú de perfil, ese cambio de estado todavía no se renderizó
+    // en el momento en que corre este efecto.
+    const checkAndStart = () => {
+      if (cancelled) return;
+      const el = document.querySelector(selector);
+      if (!el) {
+        // El elemento no está disponible en esta pantalla (p.ej. hay una
+        // búsqueda activa): saltamos este paso en vez de trabar el tour.
+        if (!skippedMissing.current.has(stepIndex)) {
+          skippedMissing.current.add(stepIndex);
+          setStepIndex(i => Math.min(STEPS.length - 1, i + 1));
+        }
+        return;
+      }
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setRect(getRect(selector));
+    };
 
     const update = () => { if (!cancelled) setRect(getRect(selector)); };
-    const t = setTimeout(update, 320);
+    const t = setTimeout(checkAndStart, 320);
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
     const poll = setInterval(update, 300);
@@ -70,8 +90,12 @@ export default function FeatureTour({ darkMode, onFinish }) {
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === STEPS.length - 1;
 
+  function finish() {
+    onCloseMenu?.();
+    onFinish();
+  }
   function goNext() {
-    if (isLast) onFinish();
+    if (isLast) finish();
     else setStepIndex(i => Math.min(STEPS.length - 1, i + 1));
   }
   function goBack() {
@@ -83,7 +107,7 @@ export default function FeatureTour({ darkMode, onFinish }) {
     return (
       <div className={`tour-overlay tour-overlay-full ${darkMode ? 'dark' : ''}`}>
         <div className="tour-card tour-card-center">
-          <button className="onboarding-skip" onClick={onFinish}>Saltar</button>
+          <button className="onboarding-skip" onClick={finish}>Saltar</button>
           <h2 className="onboarding-title">{step.title}</h2>
           <p className="onboarding-text">{step.text}</p>
           <div className="onboarding-nav">
@@ -117,7 +141,7 @@ export default function FeatureTour({ darkMode, onFinish }) {
       <div className="tour-highlight" style={{ top, left, width, height }} />
 
       <div className="tour-tooltip" style={{ top: tooltipTop, left: tooltipLeft }}>
-        <button className="onboarding-skip" onClick={onFinish}>Saltar</button>
+        <button className="onboarding-skip" onClick={finish}>Saltar</button>
         <div className="tour-tooltip-step">{stepIndex} / {STEPS.length - 2}</div>
         <h3 className="tour-tooltip-title">{step.title}</h3>
         <p className="tour-tooltip-text">{step.text}</p>
