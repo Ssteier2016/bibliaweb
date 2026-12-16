@@ -519,7 +519,7 @@ function ReadingPlan({ user, books, onNavigate, onClose }) {
 export default function UserMenu({
   user, books, bookmarks, highlights, notes, shared,
   following, followers, streak, collectibles, privacy, darkMode,
-  onClose, onNavigate, onFollowingChange, onPrivacyChange, onPhotoUpdate, onShowTutorial,
+  onClose, onNavigate, onFollowingChange, onPrivacyChange, onPhotoUpdate, onShowTutorial, onShowTour,
 }) {
   const [section,       setSection]       = useState('bookmarks');
   const [shareMsg,      setShareMsg]      = useState('');
@@ -1081,6 +1081,11 @@ export default function UserMenu({
           {onShowTutorial && (
             <button className="menu-tutorial-btn" onClick={() => { onShowTutorial(); onClose(); }}>
               📖 Ver tutorial de la app
+            </button>
+          )}
+          {onShowTour && (
+            <button className="menu-tutorial-btn" onClick={() => { onShowTour(); onClose(); }}>
+              🎯 Recorrido guiado por la app
             </button>
           )}
           <button className="menu-logout-btn" onClick={async () => { await logout(); onClose(); }}>

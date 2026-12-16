@@ -17,6 +17,7 @@ import GenPanel                 from './GenPanel';
 import FeedPage                 from './FeedPage';
 import TheologicalCommentaries  from './TheologicalCommentaries';
 import OnboardingTutorial       from './OnboardingTutorial';
+import FeatureTour              from './FeatureTour';
 import logo3                    from './logo3.png';
 import { onAuthChange, loadUserData, saveUserData, savePresence, followUser, unfollowUser, updateReadingStreak, awardCollectible, incrementLike, decrementLike, loadChapterLikes, createPost, uploadPostImage } from './firebase';
 import { PROLOGUES }            from './data/prologues';
@@ -2136,6 +2137,7 @@ export default function App() {
   });
   const [showMenu,           setShowMenu]          = useState(false);
   const [showTutorial,       setShowTutorial]      = useState(() => !lsGet('onboarding_done'));
+  const [showTour,           setShowTour]          = useState(false);
   const [showGen,            setShowGen]           = useState(false);
   const [aiVerseContext,     setAiVerseContext]    = useState(null);
   const [showFeed,           setShowFeed]          = useState(false);
@@ -2852,12 +2854,12 @@ export default function App() {
 
       <nav className="nav-bar">
         <div className="nav-selects">
-          <select className="nav-select" value={selectedBook} onChange={e => changeBook(e.target.value)}>
+          <select className="nav-select" data-tour="book-select" value={selectedBook} onChange={e => changeBook(e.target.value)}>
             {books.map(b => (
               <option key={b.name} value={b.name}>{b.name}</option>
             ))}
           </select>
-          <select className="nav-select" value={selectedChapter} onChange={e => changeChapter(Number(e.target.value))}>
+          <select className="nav-select" data-tour="chapter-select" value={selectedChapter} onChange={e => changeChapter(Number(e.target.value))}>
             {book?.chapters.map(c => (
               <option key={c.chapter} value={c.chapter}>Capítulo {c.chapter}</option>
             ))}
@@ -3167,6 +3169,7 @@ export default function App() {
           onFollowingChange={setFollowing}
           onPhotoUpdate={url => setUserPhotoURL(url)}
           onShowTutorial={() => setShowTutorial(true)}
+          onShowTour={() => setShowTour(true)}
         />
       )}
 
@@ -3177,6 +3180,13 @@ export default function App() {
             lsSet('onboarding_done', '1');
             setShowTutorial(false);
           }}
+        />
+      )}
+
+      {showTour && (
+        <FeatureTour
+          darkMode={darkMode}
+          onFinish={() => setShowTour(false)}
         />
       )}
 
