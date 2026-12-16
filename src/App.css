@@ -2934,6 +2934,25 @@ input, textarea { font-family: inherit; }
 .onboarding-btn-primary { background: var(--accent-btn); color: #fff; }
 .onboarding-btn-primary:hover { opacity: 0.9; }
 
+/* ── Tour guiado (flechitas sobre la app real) ─────────────────── */
+.tour-overlay { position: fixed; inset: 0; z-index: 950; }
+.tour-overlay-full { background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); }
+.tour-shade { position: fixed; background: rgba(0,0,0,0.6); transition: all 0.25s ease; }
+.tour-highlight {
+  position: fixed; border: 2px solid var(--accent); border-radius: 10px;
+  box-shadow: 0 0 0 4px var(--accent-light), 0 0 18px rgba(0,0,0,0.3);
+  pointer-events: none; transition: all 0.25s ease;
+}
+.tour-tooltip {
+  position: fixed; width: 280px; max-width: calc(100vw - 24px);
+  background: var(--surface); border-radius: 16px; padding: 18px 18px 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.35); z-index: 951;
+}
+.tour-tooltip-step { font-size: 0.72rem; color: var(--text3); font-family: sans-serif; margin-bottom: 4px; }
+.tour-tooltip-title { font-size: 1rem; font-weight: 800; color: var(--accent); margin: 0 0 6px; }
+.tour-tooltip-text { font-size: 0.86rem; color: var(--text2); line-height: 1.45; margin: 0 0 16px; }
+.tour-card { position: relative; background: var(--surface); border-radius: 20px; width: 100%; max-width: 360px; padding: 32px 22px 22px; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.3); }
+
 .collectibles-grid { display: flex; flex-direction: column; gap: 10px; }
 .collectible-card {
   background: var(--surface2); border-radius: 12px; padding: 12px 14px;
