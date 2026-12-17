@@ -14,7 +14,15 @@ const STEPS = [
   { selector: '[data-tour="book-select"]', title: 'Elegí el libro', text: 'Tocá acá para cambiar de libro de la Biblia.' },
   { selector: '[data-tour="chapter-select"]', title: 'Elegí el capítulo', text: 'Y acá para saltar directamente a otro capítulo.' },
   { selector: '.translation-select', title: 'Versión de la Biblia', text: 'Elegí entre RVR 1909, NTV, LBLA o NVI.' },
-  { selector: '#verse-1 .expand-btn', title: 'Opciones de cada versículo', text: 'Tocá esta flechita en cualquier versículo para subrayarlo, anotarlo, compartirlo, marcarlo con ❤️ o preguntarle a la IA sobre él.' },
+  { selector: '#verse-1 .expand-btn', title: 'Opciones de cada versículo', text: 'Tocá esta flechita en cualquier versículo para ver todas sus herramientas. Te las muestro una por una.' },
+  { selector: '#verse-1 [data-tour="verse-highlight"]', title: 'Subrayar', ensureVerseOpen: true, text: 'Elegí un color para resaltar el versículo.' },
+  { selector: '#verse-1 [data-tour="verse-ask-ai"]', title: 'Preguntar a la IA', ensureVerseOpen: true, text: 'Hacele una pregunta a Gen específicamente sobre este versículo.' },
+  { selector: '#verse-1 [data-tour="verse-note"]', title: 'Agregar una nota', ensureVerseOpen: true, text: 'Escribí tus propias reflexiones sobre el versículo.' },
+  { selector: '#verse-1 [data-tour="verse-bookmark"]', title: 'Guardar como favorito', ensureVerseOpen: true, text: 'Después lo encontrás en tu perfil, en "Guardados".' },
+  { selector: '#verse-1 [data-tour="verse-reference"]', title: 'Referencias cruzadas', ensureVerseOpen: true, text: 'Mirá otros versículos relacionados con este.' },
+  { selector: '#verse-1 [data-tour="verse-share"]', title: 'Compartir', ensureVerseOpen: true, text: 'Copiá el versículo para mandarlo por donde quieras.' },
+  { selector: '#verse-1 [data-tour="verse-comments"]', title: 'Comentarios públicos', ensureVerseOpen: true, text: 'Dejá un comentario que otros usuarios puedan ver.' },
+  { selector: '#verse-1 [data-tour="verse-feed"]', title: 'Publicar en el Feed', ensureVerseOpen: true, text: 'Compartilo en el Feed Bíblico para que lo vean quienes te siguen.' },
   { selector: '.chapter-read-btn', title: 'Marcar capítulo como leído', text: 'Al terminar de leer un capítulo, tocá acá abajo para registrar tu progreso.' },
   { selector: null, title: '¡Listo! 🙏', text: 'Ya conocés las funciones principales de la app. Podés repetir este recorrido cuando quieras desde el menú de tu perfil.' },
 ];
@@ -56,7 +64,7 @@ export default function FeatureTour({ darkMode, onFinish, onOpenMenu, onCloseMen
     // Esperamos un toque antes de buscar el elemento: si el paso requiere
     // abrir el menú de perfil, ese cambio de estado todavía no se renderizó
     // en el momento en que corre este efecto.
-    const checkAndStart = () => {
+    const findAndShow = () => {
       if (cancelled) return;
       const el = document.querySelector(selector);
       if (!el) {
@@ -70,6 +78,19 @@ export default function FeatureTour({ darkMode, onFinish, onOpenMenu, onCloseMen
       }
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setRect(getRect(selector));
+    };
+
+    const checkAndStart = () => {
+      if (cancelled) return;
+      // Para los pasos de "herramientas del versículo" hay que desplegar
+      // primero el versículo 1 (tocando su flechita), igual que haría un
+      // usuario real, antes de poder señalar cada ícono individual.
+      if (step.ensureVerseOpen && !document.querySelector('#verse-1 .verse-actions')) {
+        document.querySelector('#verse-1 .expand-btn')?.click();
+        setTimeout(findAndShow, 150);
+        return;
+      }
+      findAndShow();
     };
 
     const update = () => { if (!cancelled) setRect(getRect(selector)); };
