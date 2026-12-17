@@ -1298,6 +1298,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
         <div className="verse-actions">
           <button
             className={`icon-btn ${highlight ? 'active' : ''}`}
+            data-tour="verse-highlight"
             onClick={() => { setShowColors(v => !v); setShowNote(false); setShowCommentary(false); }}
             title="Subrayar"
           >
@@ -1306,6 +1307,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className="icon-btn"
+            data-tour="verse-ask-ai"
             onClick={() => onAskAI?.(verse)}
             title="Preguntar a la IA"
             style={{ fontSize: '1.1rem' }}
@@ -1315,6 +1317,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className={`icon-btn ${(note || showNote) ? 'active' : ''}`}
+            data-tour="verse-note"
             onClick={() => { setShowNote(v => !v); setShowColors(false); setShowCommentary(false); }}
             title={note ? 'Ver nota' : 'Agregar nota'}
           >
@@ -1323,6 +1326,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className={`icon-btn ${bookmark ? 'active bookmark-active' : ''}`}
+            data-tour="verse-bookmark"
             onClick={() => onBookmark(verse.verse)}
             title={bookmark ? 'Quitar marcador' : 'Guardar'}
           >
@@ -1331,6 +1335,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className={`icon-btn ${showCommentary && activeTab === 'referencia' ? 'active' : ''}`}
+            data-tour="verse-reference"
             onClick={handleReference}
             title="Referencias cruzadas"
           >
@@ -1339,6 +1344,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className={`icon-btn ${copied ? 'active' : ''}`}
+            data-tour="verse-share"
             onClick={handleShare}
             title={copied ? '¡Copiado!' : 'Compartir'}
           >
@@ -1357,6 +1363,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
 
           <button
             className={`icon-btn ${showComments ? 'active' : ''}`}
+            data-tour="verse-comments"
             onClick={() => { setShowComments(v => !v); setShowColors(false); setShowNote(false); setShowCommentary(false); }}
             title="Comentarios públicos"
           >
@@ -1366,6 +1373,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
           {user && !user.isAnonymous && (
             <button
               className="icon-btn"
+              data-tour="verse-feed"
               onClick={() => onPublishToFeed?.(verse)}
               title="Publicar en el Feed"
             >
