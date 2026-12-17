@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+// Antes de señalar un ícono dentro de una fila que normalmente está
+// colapsada, hay que desplegarla primero (tocando el elemento indicado),
+// igual que haría un usuario real.
+const VERSE_OPEN = { check: '#verse-1 .verse-actions', click: '#verse-1 .expand-btn' };
+const COMMENTARY_OPEN = { check: '#verse-1 .commentary-tabs', click: '#verse-1 [data-tour="verse-commentary"]' };
+
 const STEPS = [
   { selector: null, title: '🎯 Recorrido guiado', text: 'Te muestro dónde está cada función, señalando directamente en la pantalla. Tocá "Siguiente" para arrancar.' },
   { selector: '.header-streak-btn', title: 'Tu racha de lectura', text: 'Acá ves cuántos días seguidos entraste a leer la Biblia.' },
@@ -15,14 +21,16 @@ const STEPS = [
   { selector: '[data-tour="chapter-select"]', title: 'Elegí el capítulo', text: 'Y acá para saltar directamente a otro capítulo.' },
   { selector: '.translation-select', title: 'Versión de la Biblia', text: 'Elegí entre RVR 1909, NTV, LBLA o NVI.' },
   { selector: '#verse-1 .expand-btn', title: 'Opciones de cada versículo', text: 'Tocá esta flechita en cualquier versículo para ver todas sus herramientas. Te las muestro una por una.' },
-  { selector: '#verse-1 [data-tour="verse-highlight"]', title: 'Subrayar', ensureVerseOpen: true, text: 'Elegí un color para resaltar el versículo.' },
-  { selector: '#verse-1 [data-tour="verse-ask-ai"]', title: 'Preguntar a la IA', ensureVerseOpen: true, text: 'Hacele una pregunta a Gen específicamente sobre este versículo.' },
-  { selector: '#verse-1 [data-tour="verse-note"]', title: 'Agregar una nota', ensureVerseOpen: true, text: 'Escribí tus propias reflexiones sobre el versículo.' },
-  { selector: '#verse-1 [data-tour="verse-bookmark"]', title: 'Guardar como favorito', ensureVerseOpen: true, text: 'Después lo encontrás en tu perfil, en "Guardados".' },
-  { selector: '#verse-1 [data-tour="verse-reference"]', title: 'Referencias cruzadas', ensureVerseOpen: true, text: 'Mirá otros versículos relacionados con este.' },
-  { selector: '#verse-1 [data-tour="verse-share"]', title: 'Compartir', ensureVerseOpen: true, text: 'Copiá el versículo para mandarlo por donde quieras.' },
-  { selector: '#verse-1 [data-tour="verse-comments"]', title: 'Comentarios públicos', ensureVerseOpen: true, text: 'Dejá un comentario que otros usuarios puedan ver.' },
-  { selector: '#verse-1 [data-tour="verse-feed"]', title: 'Publicar en el Feed', ensureVerseOpen: true, text: 'Compartilo en el Feed Bíblico para que lo vean quienes te siguen.' },
+  { selector: '#verse-1 [data-tour="verse-highlight"]', title: 'Subrayar', ensureOpen: VERSE_OPEN, text: 'Elegí un color para resaltar el versículo.' },
+  { selector: '#verse-1 [data-tour="verse-ask-ai"]', title: 'Preguntar a la IA', ensureOpen: VERSE_OPEN, text: 'Hacele una pregunta a Gen específicamente sobre este versículo.' },
+  { selector: '#verse-1 [data-tour="verse-note"]', title: 'Agregar una nota', ensureOpen: VERSE_OPEN, text: 'Escribí tus propias reflexiones sobre el versículo.' },
+  { selector: '#verse-1 [data-tour="verse-bookmark"]', title: 'Guardar como favorito', ensureOpen: VERSE_OPEN, text: 'Después lo encontrás en tu perfil, en "Guardados".' },
+  { selector: '#verse-1 [data-tour="verse-reference"]', title: 'Referencias cruzadas', ensureOpen: VERSE_OPEN, text: 'Mirá otros versículos relacionados con este.' },
+  { selector: '#verse-1 [data-tour="verse-share"]', title: 'Compartir', ensureOpen: VERSE_OPEN, text: 'Copiá el versículo para mandarlo por donde quieras.' },
+  { selector: '#verse-1 [data-tour="verse-commentary"]', title: 'Comentario bíblico', ensureOpen: VERSE_OPEN, text: 'Si el versículo tiene comentarios adicionales, acá los vas a encontrar. No todos los versículos lo tienen.' },
+  { selector: '#verse-1 .commentary-tabs', title: 'Tipos de comentario', ensureOpen: COMMENTARY_OPEN, text: 'Cada pestaña es un tipo distinto: histórico, lingüístico, científico, arqueológico, costumbres, tipología o citas de comentaristas clásicos. Varían según el versículo.' },
+  { selector: '#verse-1 [data-tour="verse-comments"]', title: 'Comentarios públicos', ensureOpen: VERSE_OPEN, text: 'Dejá un comentario que otros usuarios puedan ver.' },
+  { selector: '#verse-1 [data-tour="verse-feed"]', title: 'Publicar en el Feed', ensureOpen: VERSE_OPEN, text: 'Compartilo en el Feed Bíblico para que lo vean quienes te siguen.' },
   { selector: '.chapter-read-btn', title: 'Marcar capítulo como leído', text: 'Al terminar de leer un capítulo, tocá acá abajo para registrar tu progreso.' },
   { selector: null, title: '¡Listo! 🙏', text: 'Ya conocés las funciones principales de la app. Podés repetir este recorrido cuando quieras desde el menú de tu perfil.' },
 ];
@@ -82,11 +90,9 @@ export default function FeatureTour({ darkMode, onFinish, onOpenMenu, onCloseMen
 
     const checkAndStart = () => {
       if (cancelled) return;
-      // Para los pasos de "herramientas del versículo" hay que desplegar
-      // primero el versículo 1 (tocando su flechita), igual que haría un
-      // usuario real, antes de poder señalar cada ícono individual.
-      if (step.ensureVerseOpen && !document.querySelector('#verse-1 .verse-actions')) {
-        document.querySelector('#verse-1 .expand-btn')?.click();
+      const { ensureOpen } = step;
+      if (ensureOpen && !document.querySelector(ensureOpen.check)) {
+        document.querySelector(ensureOpen.click)?.click();
         setTimeout(findAndShow, 150);
         return;
       }

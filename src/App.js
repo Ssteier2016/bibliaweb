@@ -1354,6 +1354,7 @@ function VerseCard({ verse, bookName, chapter, highlight, note, bookmark, userLi
           {hasCommentary && (
             <button
               className={`icon-btn ${showCommentary && activeTab !== 'referencia' ? 'active' : ''}`}
+              data-tour="verse-commentary"
               onClick={handleCommentary}
               title="Comentario"
             >
