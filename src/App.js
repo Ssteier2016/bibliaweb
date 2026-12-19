@@ -553,6 +553,11 @@ function pickRandomVerse(books) {
 function lsGet(key) { try { return localStorage.getItem(key) } catch { return null } }
 function lsSet(key, val) { try { localStorage.setItem(key, val) } catch {} }
 
+// El onboarding y el recorrido guiado deben aparecer una sola vez por CUENTA,
+// no por dispositivo: un mismo celular puede usarse con varias cuentas.
+function onboardingKey(user) { return `onboarding_done_${user?.uid || 'guest'}`; }
+function tourKey(user)       { return `tour_done_${user?.uid || 'guest'}`; }
+
 // Convierte estado interno (con prefijos) a objeto Firestore (sin prefijos)
 function toFirestore(highlights, notes, bookmarks, shared) {
   const hl = {}, nt = {}, bm = {}, sh = {};
@@ -2147,7 +2152,7 @@ export default function App() {
     publicProfile: true, followers: true, following: true,
   });
   const [showMenu,           setShowMenu]          = useState(false);
-  const [showTutorial,       setShowTutorial]      = useState(() => !lsGet('onboarding_done'));
+  const [showTutorial,       setShowTutorial]      = useState(false);
   const [showTour,           setShowTour]          = useState(false);
   const [showGen,            setShowGen]           = useState(false);
   const [aiVerseContext,     setAiVerseContext]    = useState(null);
@@ -2246,6 +2251,9 @@ export default function App() {
 
     const unsubscribe = onAuthChange(async (firebaseUser) => {
       clearTimeout(authTimeout);
+      // Limpiar la foto de la cuenta anterior: si no, al cambiar de usuario
+      // en el mismo dispositivo quedaba pegada la foto de quien usó la app antes.
+      setUserPhotoURL(null);
       try {
         if (firebaseUser && !firebaseUser.isAnonymous) {
           const data = await loadUserData(firebaseUser.uid);
@@ -2290,6 +2298,14 @@ export default function App() {
 
     return () => { clearTimeout(authTimeout); unsubscribe(); };
   }, []);
+
+  // Mostrar el tutorial de bienvenida una sola vez por cuenta (no por dispositivo)
+  useEffect(() => {
+    if (!user) return;
+    if (!lsGet(onboardingKey(user))) {
+      setShowTutorial(true);
+    }
+  }, [user]);
 
   // Premio de racha: cada 10 días cumplidos, un versículo aleatorio coleccionable
   useEffect(() => {
@@ -3215,9 +3231,9 @@ export default function App() {
         <OnboardingTutorial
           darkMode={darkMode}
           onFinish={() => {
-            lsSet('onboarding_done', '1');
+            lsSet(onboardingKey(user), '1');
             setShowTutorial(false);
-            if (!lsGet('tour_done')) {
+            if (!lsGet(tourKey(user))) {
               setShowTour(true);
             }
           }}
@@ -3228,7 +3244,7 @@ export default function App() {
         <FeatureTour
           darkMode={darkMode}
           onFinish={() => {
-            lsSet('tour_done', '1');
+            lsSet(tourKey(user), '1');
             setShowTour(false);
           }}
           onOpenMenu={() => setShowMenu(true)}
