@@ -2101,6 +2101,8 @@ export default function App() {
   const [user,            setUser]           = useState(undefined); // undefined = cargando
   const [books,           setBooks]          = useState([]);
   const [bibleLoading,    setBibleLoading]   = useState(true);
+  const [bibleError,      setBibleError]     = useState(false);
+  const [bibleRetryKey,   setBibleRetryKey]  = useState(0);
   const [darkMode,        setDarkMode]       = useState(() => {
     const saved = lsGet('theme');
     if (saved) return saved === 'dark';
@@ -2208,7 +2210,14 @@ export default function App() {
 
   // Cargar Biblia
   useEffect(() => {
-    fetch('/es_rvr.json')
+    setBibleLoading(true);
+    setBibleError(false);
+    const controller = new AbortController();
+    // Si la descarga se cuelga (conexión lenta, bloqueador de rastreadores, etc.)
+    // no dejamos la app trabada para siempre esperando el fetch.
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    fetch('/es_rvr.json', { signal: controller.signal })
       .then(r => r.json())
       .then(raw => {
         const converted = convertBible(raw);
@@ -2216,8 +2225,14 @@ export default function App() {
         setSelectedBook(converted[0]?.name || '');
         setBibleLoading(false);
       })
-      .catch(() => setBibleLoading(false));
-  }, []);
+      .catch(() => {
+        setBibleError(true);
+        setBibleLoading(false);
+      })
+      .finally(() => clearTimeout(timeoutId));
+
+    return () => { clearTimeout(timeoutId); controller.abort(); };
+  }, [bibleRetryKey]);
 
   // Auth state + carga de datos
   useEffect(() => {
@@ -2696,6 +2711,20 @@ export default function App() {
         <div className="loader">
           <div className="loader-icon"><img src={logo3} alt="Mi Biblia y pan" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
           <div>Cargando Mi Biblia y pan…</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (bibleError) {
+    return (
+      <div className={darkMode ? 'dark' : ''}>
+        <div className="loader">
+          <div className="loader-icon"><img src={logo3} alt="Mi Biblia y pan" style={{ width: 72, height: 72, objectFit: 'contain' }} /></div>
+          <div>No pudimos cargar el texto de la Biblia.</div>
+          <button className="pwa-banner-btn" style={{ marginTop: 16 }} onClick={() => setBibleRetryKey(k => k + 1)}>
+            Reintentar
+          </button>
         </div>
       </div>
     );
