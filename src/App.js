@@ -3217,6 +3217,9 @@ export default function App() {
           onFinish={() => {
             lsSet('onboarding_done', '1');
             setShowTutorial(false);
+            if (!lsGet('tour_done')) {
+              setShowTour(true);
+            }
           }}
         />
       )}
@@ -3224,7 +3227,10 @@ export default function App() {
       {showTour && (
         <FeatureTour
           darkMode={darkMode}
-          onFinish={() => setShowTour(false)}
+          onFinish={() => {
+            lsSet('tour_done', '1');
+            setShowTour(false);
+          }}
           onOpenMenu={() => setShowMenu(true)}
           onCloseMenu={() => setShowMenu(false)}
         />
