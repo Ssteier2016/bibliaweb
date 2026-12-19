@@ -1,5 +1,5 @@
-const CACHE = 'biblia-v8';
-const PRECACHE = ['/', '/es_rvr.json', '/manifest.json', '/logo192.png', '/logo512.png'];
+const CACHE = 'biblia-v9';
+const PRECACHE = ['/', '/manifest.json', '/logo192.png', '/logo512.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -54,6 +54,13 @@ self.addEventListener('fetch', e => {
   // No interceptar ni cachear el propio sw.js para permitir actualizaciones limpias
   if (url.includes('sw.js')) return;
 
+  // No interceptar es_rvr.json (el texto bíblico completo, ~4MB): se vio
+  // colgarse indefinidamente en Brave al pasar por Cache Storage dentro
+  // del service worker, dejando la carga inicial trabada para siempre.
+  // Queda afuera de nuestro control de caché; el navegador lo maneja con
+  // su caché HTTP normal.
+  if (url.endsWith('/es_rvr.json')) return;
+
   if (e.request.method !== 'GET') return;
 
   // Siempre red para Firebase, APIs externas y chrome-extension
@@ -85,11 +92,10 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Cache-first para assets estáticos (JS, CSS, imágenes, fuentes, JSON local y manifest)
+  // Cache-first para assets estáticos (JS, CSS, imágenes, fuentes y manifest)
   if (
     url.includes('/static/') ||
     url.match(/\.(js|css|png|jpg|jpeg|svg|ico|woff2?|ttf)$/) ||
-    requestUrl.pathname.endsWith('es_rvr.json') ||
     requestUrl.pathname.endsWith('manifest.json')
   ) {
     e.respondWith(
